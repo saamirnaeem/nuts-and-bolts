@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gulberg Nuts & Bolts - Wood Screw Puzzle</title>
+    <!-- Tailwind Play CDN for layout and responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700;900&family=Lilita+One&family=JetBrains+Mono:wght@400;700&display=swap');
+      
+      body {
+        margin: 0;
+        background-color: #0c0704;
+        font-family: 'Fredoka', 'Inter', system-ui, -apple-system, s-serif;
+        user-select: none;
+        overflow-x: hidden;
+        background-image: radial-gradient(circle at center, #22140a 0%, #060402 100%);
+      }
+      canvas {
+        touch-action: none;
+        image-rendering: auto;
+      }
+      .font-block {
+        font-family: 'Lilita One', 'Fredoka', cursive, sans-serif;
+      }
+      /* Custom glowing wood borders and playful titles */
+      .adventure-title {
+        font-family: 'Lilita One', 'Fredoka', cursive, sans-serif;
+        letter-spacing: 0.05em;
+        text-shadow: 3px 3px 0px #1a0f0a, 0 0 10px rgba(217, 119, 6, 0.4);
+      }
+      /* Interactive custom wooden-theme scrollbar */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #110905;
+        border-radius: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #b45309;
+        border-radius: 6px;
+        border: 2px solid #1a100a;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #fbbf24;
+      }
+      /* Metallic edge shadows and wood panel styling */
+      .wood-panel {
+        background: radial-gradient(circle at center, #2a180f 0%, #170d08 100%);
+        box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.95), 0 12px 25px rgba(0, 0, 0, 0.8), 0 0 0 4px #52311b;
+        border: 6px solid #4a2b18;
+        outline: 3px solid #1c100a;
+      }
+      .shadow-glow {
+        box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+      }
+      .wood-border {
+        border: 6px solid #4e2e1b;
+        outline: 3px solid #1c100a;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-6px) rotate(1.5deg); }
+      }
+      .animate-float {
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes pulseshine {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5)); }
+        50% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95)); }
+      }
+      .animate-pulseshine {
+        animation: pulseshine 1.8s infinite ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="flex flex-col min-h-screen text-[#f3f4f6]">
+
+    <!-- GLOWING TOP BANNER HEADER -->
+    <header id="game-header" class="w-full max-w-lg mx-auto px-4 py-3 flex justify-between items-center z-10">
+      <div class="flex items-center gap-3">
+        <button id="btn-back" class="hidden bg-[#2d1b11] border-2 border-[#5d3822] hover:bg-[#3e2518] text-[#fbbf24] font-bold text-xs uppercase px-3.5 py-2.5 rounded-xl transition-all active:scale-95 duration-100 flex items-center gap-1.5 shadow-md shadow-black/80">
+          ← MENU
+        </button>
+        <div class="flex flex-col">
+          <span class="text-[9px] font-mono tracking-widest text-[#fbbf24] font-black uppercase leading-none">WOOD BLOCK ADVENTURE</span>
+          <h1 id="header-title" class="text-xs font-black tracking-wider text-white leading-tight font-block">GULBERG NUTS & BOLTS</h1>
+        </div>
+      </div>
+
+      <!-- IN-GAME LIVE BOARD STATS PANEL -->
+      <div id="stats-panel" class="hidden flex gap-2.5 items-center">
+        <div class="flex flex-col items-center bg-[#23140b] border-2 border-[#472a18] rounded-xl px-2.5 py-1 min-w-[70px] shadow-md">
+          <span class="text-[8px] uppercase tracking-wider text-amber-500 font-bold font-block">Moves</span>
+          <span id="moves-label" class="text-xs font-black text-amber-500 font-mono">0/15</span>
+        </div>
+        <div class="flex flex-col items-center bg-[#23140b] border-2 border-[#472a18] rounded-xl px-2.5 py-1 min-w-[75px] shadow-md">
+          <span class="text-[8px] uppercase tracking-wider text-emerald-400 font-bold font-block">Time</span>
+          <span id="timer-label" class="text-xs font-bold text-emerald-400 font-mono">0:00</span>
+        </div>
+      </div>
+
+      <!-- MUTE & UTILITY TOGGLES -->
+      <div class="flex gap-1.5">
+        <button id="btn-audio" class="w-9 h-9 flex items-center justify-center bg-[#2d1b11] hover:bg-[#3e2518] text-amber-400 border border-[#4d2a18] rounded-xl transition-all shadow-md active:scale-90 font-bold text-sm shadow-black/50" title="Toggle Game Audio">
+          🔊
+        </button>
+        <button id="btn-fullscreen" class="w-9 h-9 flex items-center justify-center bg-[#2d1b11] hover:bg-[#3e2518] text-amber-400 border border-[#4d2a18] rounded-xl transition-all shadow-md active:scale-90 font-bold text-lg shadow-black/50" title="Toggle Immersive Fullscreen">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="flex-grow flex flex-col items-center justify-center p-2.5 relative transition-all duration-300">
+
+      <!-- VIEW A: LEVEL SELECT / MAIN MENU -->
+      <div id="menu-view" class="w-full max-w-sm wood-panel wood-border p-5 rounded-3xl text-center space-y-5 z-10 my-auto shadow-2xl relative animate-float">
+        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-500 border-2 border-amber-300 text-[#120a06] font-black text-[10px] tracking-widest rounded-full uppercase shadow-lg font-block shadow-black/80">
+          🌲 WOOD BLOCK QUEST 🌲
+        </div>
+
+        <div class="pt-3">
+          <h2 class="text-3xl font-black text-white tracking-tight leading-none adventure-title uppercase">
+            GULBERG
+            <span class="block text-xl font-black text-amber-400 tracking-wider mt-1 drop-shadow-sm font-block">BLOCK ADVENTURE</span>
+          </h2>
+          <p class="text-[11px] text-amber-200/75 mt-2 max-w-xs mx-auto leading-relaxed">
+            Unscrew golden bolts, swing cartoonish colourful wooden blocks, and unlock legendary ancient treasure chest rewards!
+          </p>
+        </div>
+
+        <!-- NEW: ADVENTURE COLOURED PROGRESS & QUEST MAP -->
+        <div class="bg-[#18100a] border-2 border-[#472b1b] p-3 rounded-2xl space-y-2 text-left shadow-inner">
+          <div class="flex justify-between items-center px-1">
+            <span class="text-[10px] font-black text-amber-500 uppercase tracking-widest font-block">Milestone Map</span>
+            <span id="star-counter-tag" class="text-[10px] font-bold text-yellow-400 bg-[#27140b] px-2 py-0.5 rounded-full font-block flex items-center gap-0.5 border border-amber-900 shadow">⭐ 0/150</span>
+          </div>
+          
+          <!-- Colored dynamic quest bar -->
+          <div class="w-full h-3.5 bg-[#0a0503] rounded-full p-0.5 border border-[#301c10] overflow-hidden relative shadow-inner">
+            <div id="quest-progress-bar" class="h-full bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-400 rounded-full w-[4%] transition-all duration-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></div>
+          </div>
+
+          <!-- Magical Interactive Milestone Chests Grid -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+            <button id="chest-btn-1" class="bg-[#24150e] border border-[#5a341e] hover:border-amber-400 rounded-xl p-1.5 transition-all active:scale-95 flex flex-col items-center gap-0.5 relative cursor-pointer" title="Unlock Stage 5 Wood Chest">
+              <span id="chest-emoji-1" class="text-lg">🪵</span>
+              <span class="text-[8px] font-bold text-amber-500 leading-none">STG 5</span>
+              <span id="chest-label-1" class="text-[7px] text-stone-500 font-medium">Locked</span>
+            </button>
+            <button id="chest-btn-2" class="bg-[#24150e] border border-[#5a341e] hover:border-amber-400 rounded-xl p-1.5 transition-all active:scale-95 flex flex-col items-center gap-0.5 relative cursor-pointer" title="Unlock Stage 15 Iron Chest">
+              <span id="chest-emoji-2" class="text-lg">⚙️</span>
+              <span class="text-[8px] font-bold text-amber-500 leading-none">STG 15</span>
+              <span id="chest-label-2" class="text-[7px] text-stone-500 font-medium">Locked</span>
+            </button>
+            <button id="chest-btn-3" class="bg-[#24150e] border border-[#5a341e] hover:border-amber-400 rounded-xl p-1.5 transition-all active:scale-95 flex flex-col items-center gap-0.5 relative cursor-pointer" title="Unlock Stage 30 Gold Chest">
+              <span id="chest-emoji-3" class="text-lg">👑</span>
+              <span class="text-[8px] font-bold text-amber-500 leading-none">STG 30</span>
+              <span id="chest-label-3" class="text-[7px] text-stone-500 font-medium">Locked</span>
+            </button>
+            <button id="chest-btn-4" class="bg-[#24150e] border border-[#5a341e] hover:border-amber-400 rounded-xl p-1.5 transition-all active:scale-95 flex flex-col items-center gap-0.5 relative cursor-pointer" title="Unlock Stage 50 Ancient Relic">
+              <span id="chest-emoji-4" class="text-lg">🔮</span>
+              <span class="text-[8px] font-bold text-amber-500 leading-none">STG 50</span>
+              <span id="chest-label-4" class="text-[7px] text-stone-500 font-medium">Locked</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Levels Progression Grid -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center px-1">
+            <span class="text-[10px] font-black text-amber-500 uppercase tracking-wider font-block">Select Level Arena</span>
+            <span id="progress-text" class="text-[9px] font-mono text-stone-400">1/50 Cleared</span>
+          </div>
+          <div id="levels-grid" class="grid grid-cols-4 gap-1.5 max-h-[195px] overflow-y-auto pr-1 custom-scrollbar">
+            <!-- Dynamically injected level buttons -->
+          </div>
+        </div>
+
+        <!-- How To Play Instructions -->
+        <div class="bg-[#120a06] border border-[#2e1c12] p-3 rounded-2xl text-left shadow-inner space-y-1.5">
+          <h3 class="text-[10px] font-extrabold text-amber-400 uppercase tracking-widest flex items-center gap-1.5 pb-1 border-b border-[#2e1c12] font-block">
+            📖 URDU GUIDE & INSTRUCTIONS
+          </h3>
+          <ul class="text-[10.5px] text-stone-300 space-y-1 leading-snug">
+            <li class="flex items-start gap-1">
+              <span class="text-amber-500 font-extrabold font-mono">1.</span>
+              <span>Loohe ya larki ke blocks ko girane ke liye <b class="text-yellow-400">Golden Screw</b> ko tap kar ke kholain.</span>
+            </li>
+            <li class="flex items-start gap-1">
+              <span class="text-amber-500 font-extrabold font-mono">2.</span>
+              <span>Screws ko kisi bhi <b class="text-emerald-400">Khali Hole</b> mein lagain taake baki slats latak kar gir sakain!</span>
+            </li>
+            <li class="flex items-start gap-1">
+              <span class="text-amber-500 font-extrabold font-mono">3.</span>
+              <span>Saare wooden blocks ko niche girate hi <b class="text-amber-400">Shandar Jeet!</b> (Victory) hogi!</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-[8px] text-[#55301a] font-mono tracking-widest uppercase font-black">
+          🌲 GULBERG WOODEN ENGINE v2.5 MULTICOLOR 🌲
+        </div>
+      </div>
+
+      <!-- VIEW B: LIVE GAMEBOARD PLAYGROUND -->
+      <div id="game-view" class="hidden w-full max-w-sm flex flex-col items-center space-y-2.5 animate-fadeIn">
+        
+        <!-- Live Action Status Banner with Difficulty Badges -->
+        <div class="w-full flex justify-between items-center px-1">
+          <div class="flex flex-col">
+            <span id="game-difficulty-badge" class="text-[8px] font-black uppercase text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1.5 py-0.5 rounded-md w-max font-block tracking-widest leading-none mb-1">🟢 EASY</span>
+            <h3 id="current-stage-title" class="text-xs font-black text-white uppercase tracking-wider font-block leading-tight">Stage 1: Screwing 101</h3>
+          </div>
+          <span id="best-score-label" class="text-[10px] font-mono bg-[#1c110a] text-amber-300 px-2.5 py-1 rounded-xl border-2 border-[#3c2317] font-block shadow-md shadow-black/40">Best: 4 moves</span>
+        </div>
+
+        <!-- Canvas Board Container Box with 3D shadow boundaries -->
+        <div class="relative w-full aspect-[5/6] bg-[#140c08] rounded-3xl shadow-[0_16px_30px_rgba(0,0,0,0.85)] border-4 border-[#3a2012] overflow-hidden outline outline-3 outline-[#0c0603] shadow-glow">
+          <canvas id="game-canvas" width="500" height="600" class="w-full h-full block"></canvas>
+
+          <!-- Warning overlay context prompts (e.g., Blocked!, No empty hole) -->
+          <div id="game-toast" class="absolute top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-red-700 to-rose-600 border-2 border-red-400 text-white font-extrabold text-[10px] px-4 py-2 rounded-full uppercase tracking-widest shadow-xl opacity-0 pointer-events-none transition-all duration-300 scale-90 font-block shadow-black/80">
+            Hole Blocked!
+          </div>
+
+          <!-- Bottom floating board utility actions -->
+          <div class="absolute bottom-3 left-4 right-4 flex justify-between pointer-events-none z-10">
+            <button id="btn-undo" class="pointer-events-auto flex items-center gap-1.5 bg-[#1f1008]/95 hover:bg-[#341b0e] border-2 border-[#5c351f] rounded-xl px-3 py-2 text-amber-400 hover:text-white font-black text-[11px] select-none transition-all active:scale-95 shadow-md shadow-black/80 font-block" title="Undo previous move">
+              <span>↶</span> UNDO
+            </button>
+            <button id="btn-reset" class="pointer-events-auto flex items-center gap-1.5 bg-[#1f1008]/95 hover:bg-rose-950/95 border-2 border-rose-900/60 rounded-xl px-3 py-2 text-rose-400 hover:text-white font-black text-[11px] select-none transition-all active:scale-95 shadow-md shadow-black/80 font-block" title="Reset level from scratch">
+              <span>⟳</span> RESET
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt Guide Tip with Urdu captioning overlay -->
+        <div id="guide-bar" class="text-xs text-center text-amber-200/90 max-w-sm px-4 leading-normal font-medium bg-[#1e1008]/60 py-1.5 rounded-xl border border-[#3a2012]/40 shadow-sm">
+          Pehle golden screw tap kar ke uthain, phir khali hole par click lagain!
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- OVERLAY WINNER & GAME OVER MODALS -->
+    <div id="modal-view" class="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4 transition-all duration-300 pointer-events-none opacity-0">
+      <div class="wood-panel border-4 border-amber-600 rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4 transform scale-95 transition-transform duration-300" id="modal-card">
+        
+        <div id="modal-trophy" class="text-5xl animate-bounce">🏆</div>
+        <h3 id="modal-title" class="text-2xl font-black text-amber-400 uppercase tracking-wider leading-none font-block">Level Cleared!</h3>
+        <p id="modal-desc" class="text-xs text-[#fbe5cb] leading-relaxed">Splendid workspace control. All slats tumbled free.</p>
+        
+        <!-- Score performance ratings -->
+        <div id="modal-stars" class="flex justify-center gap-2 py-0.5 text-3xl text-yellow-400 font-bold drop-shadow-md">
+          ★ ★ ★
+        </div>
+
+        <!-- In-Modal Statistics -->
+        <div class="bg-[#120a06] border border-[#2e1c12] p-3 rounded-2xl flex justify-around text-center mt-2 shadow-inner">
+          <div>
+            <div class="text-[9px] text-[#cb9c7a] uppercase font-bold font-block">Moves Left</div>
+            <div id="modal-stat-moves" class="text-sm font-bold text-yellow-400 font-mono">8 / 15</div>
+          </div>
+          <div class="border-l border-[#2e1c12] h-6 my-auto"></div>
+          <div>
+            <div class="text-[9px] text-[#cb9c7a] uppercase font-bold font-block">Clear Time</div>
+            <div id="modal-stat-time" class="text-sm font-bold text-emerald-400 font-mono">0:24</div>
+          </div>
+        </div>
+
+        <!-- Navigation triggers -->
+        <div class="flex flex-col gap-2 pt-2">
+          <button id="btn-modal-action" class="w-full bg-gradient-to-r from-yellow-500 via-amber-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-[#120a06] font-black uppercase py-3 rounded-xl transition-all duration-150 active:scale-95 text-xs tracking-widest shadow-md shadow-amber-950/80 font-block border border-yellow-300/40">
+            Next Level ➔
+          </button>
+          <button id="btn-modal-menu" class="w-full bg-transparent hover:bg-white/5 border border-[#4d2a18] text-amber-200/80 font-bold py-2 rounded-xl transition-all duration-150 active:scale-95 text-xs tracking-wide">
+            Back To Levels select
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PURE REALTIME SYNTHESIZER SOUND GENERATOR engine -->
+    <script>
+      class GulbergAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        initContext() {
+          if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          this.initContext();
+          return this.muted;
+        }
+
+        playUnscrew() {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          // Screech metal spinning sound
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(320, t + 0.25);
+          
+          gain.gain.setValueAtTime(0.04, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+
+          // Click metal rattle
+          for (let i = 0; i < 4; i++) {
+            const co = this.ctx.createOscillator();
+            const cg = this.ctx.createGain();
+            co.frequency.setValueAtTime(1400 - i * 150, t + i * 0.04);
+            cg.gain.setValueAtTime(0.012, t + i * 0.04);
+            cg.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.03);
+            co.connect(cg);
+            cg.connect(this.ctx.destination);
+            co.start(t + i * 0.04);
+            co.stop(t + i * 0.04 + 0.04);
+          }
+        }
+
+        playScrewIn() {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          // Downward pitch screw rotation
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.exponentialRampToValueAtTime(110, t + 0.18);
+          
+          gain.gain.setValueAtTime(0.04, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+
+          // Solid locking snap/wood knock
+          const knock = this.ctx.createOscillator();
+          const knockGain = this.ctx.createGain();
+          knock.type = 'sine';
+          knock.frequency.setValueAtTime(500, t + 0.14);
+          knock.frequency.exponentialRampToValueAtTime(90, t + 0.28);
+          
+          knockGain.gain.setValueAtTime(0.12, t + 0.14);
+          knockGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          
+          knock.connect(knockGain);
+          knockGain.connect(this.ctx.destination);
+          knock.start(t + 0.14);
+          knock.stop(t + 0.28);
+        }
+
+        playClink(isMetal = false) {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = isMetal ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(isMetal ? 2000 : 380, t);
+          osc.frequency.exponentialRampToValueAtTime(isMetal ? 1200 : 120, t + 0.1);
+          
+          gain.gain.setValueAtTime(isMetal ? 0.025 : 0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.12);
+        }
+
+        playPlankFall(isMetal = false) {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          // 3 progressive bounce impacts
+          for (let i = 0; i < 3; i++) {
+            const bt = t + i * 0.08;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = isMetal ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(isMetal ? 900 - i * 180 : 220 - i * 40, bt);
+            
+            gain.gain.setValueAtTime(isMetal ? 0.035 : 0.09, bt);
+            gain.gain.exponentialRampToValueAtTime(0.001, bt + 0.06);
+            
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(bt);
+            osc.stop(bt + 0.07);
+          }
+        }
+
+        playVictory() {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          // Upward happy major chords arpeggio
+          const notes = [293.66, 329.63, 392.00, 440.00, 523.25, 659.25, 783.99]; // D4, E4, G4, A4, C5, E5, G5
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t + idx * 0.08);
+            
+            gain.gain.setValueAtTime(0, t + idx * 0.08);
+            gain.gain.linearRampToValueAtTime(0.06, t + idx * 0.08 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.5);
+            
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + idx * 0.08);
+            osc.stop(t + idx * 0.08 + 0.6);
+          });
+        }
+
+        playError() {
+          if (this.muted) return;
+          this.initContext();
+          const t = this.ctx.currentTime;
+          
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(105, t);
+          osc.frequency.setValueAtTime(95, t + 0.08);
+          
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        }
+      }
+
+      const audio = new GulbergAudio();
+    </script>
+
+    <!-- MAIN PHYSICS & GAMELEVEL ARCHITECTURE -->
+    <script>
+      // STATIC COMPREHENSIVE BOARD GRID COORD SYSTEM Space: 500 Width x 600 Height
+      // 24 main holes in a clean 4 x 6 uniform layout
+      const ALL_HOLES = [];
+      const boardCols = [120, 210, 300, 390];
+      const boardRows = [110, 180, 250, 320, 390, 460];
+      
+      for (let r = 0; r < boardRows.length; r++) {
+        for (let c = 0; c < boardCols.length; c++) {
+          const index = r * boardCols.length + c + 1;
+          ALL_HOLES.push({
+            id: `h${index}`,
+            x: boardCols[c],
+            y: boardRows[r]
+          });
+        }
+      }
+
+      // Handcrafted levels (stages 1 to 10) representing a fantastic curve of layout sophistication
+      const HANDMADE_LEVELS = [
+        {
+          id: 1,
+          name: "Screwing 101",
+          maxMoves: 8,
+          screws: ["h5", "h8", "h14"],
+          holes: ["h5", "h6", "h7", "h8", "h10", "h14", "h18", "h22"],
+          plates: [
+            {
+              id: "p1",
+              name: "Pine Bar",
+              holeIds: ["h5", "h6", "h7", "h8"], // Horizontal Oak
+              color: "#c27c38",
+              isMetal: false
+            },
+            {
+              id: "p2",
+              name: "Oak Hinge",
+              holeIds: ["h10", "h14", "h18", "h22"], // Vertical Pine crossing
+              color: "#d97706",
+              isMetal: false
+            }
+          ]
+        },
+        {
+          id: 2,
+          name: "Iron Overlap",
+          maxMoves: 12,
+          screws: ["h1", "h4", "h10", "h11"],
+          holes: ["h1", "h2", "h3", "h4", "h9", "h10", "h11", "h12", "h14", "h18"],
+          plates: [
+            {
+              id: "p1",
+              name: "Iron Bridge",
+              holeIds: ["h1", "h2", "h3", "h4"], // Top horizontal bar
+              color: "#546070",
+              isMetal: true
+            },
+            {
+              id: "p2",
+              name: "Tension Plate",
+              holeIds: ["h9", "h10", "h11", "h12"], // Crossed horizontal
+              color: "#a56839",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Weight Hook",
+              holeIds: ["h10", "h14", "h18"], // Vertical weight
+              color: "#7e838c",
+              isMetal: true
+            }
+          ]
+        },
+        {
+          id: 3,
+          name: "Swing Pendulum",
+          maxMoves: 10,
+          screws: ["h6", "h7", "h12"],
+          holes: ["h2", "h6", "h10", "h3", "h7", "h11", "h12", "h16", "h20"],
+          plates: [
+            {
+              id: "p1",
+              name: "Pendulum Left",
+              holeIds: ["h2", "h6", "h10"],
+              color: "#b45309",
+              isMetal: false
+            },
+            {
+              id: "p2",
+              name: "Pendulum Right",
+              holeIds: ["h3", "h7", "h11"],
+              color: "#d97706",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Cross Obstruction",
+              holeIds: ["h12", "h16", "h20"], // Pinned on right, blocks left pendulum from rotating away!
+              color: "#475569",
+              isMetal: true
+            }
+          ]
+        },
+        {
+          id: 4,
+          name: "The Metal Guard",
+          maxMoves: 16,
+          screws: ["h9", "h12", "h14", "h15"],
+          holes: ["h9", "h10", "h11", "h12", "h13", "h14", "h15", "h16", "h18", "h22"],
+          plates: [
+            {
+              id: "p1",
+              name: "Heavy Shield",
+              holeIds: ["h9", "h10", "h11", "h12"],
+              color: "#3d4b5a",
+              isMetal: true
+            },
+            {
+              id: "p2",
+              name: "Cross beam",
+              holeIds: ["h13", "h14", "h15", "h16"],
+              color: "#c27c38",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Under Guard",
+              holeIds: ["h14", "h18", "h22"], // Blocked by cross beam
+              color: "#b45309",
+              isMetal: false
+            }
+          ]
+        },
+        {
+          id: 5,
+          name: "Anchor Lock",
+          maxMoves: 14,
+          screws: ["h5", "h6", "h11", "h12", "h18"],
+          holes: ["h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h14", "h18", "h22"],
+          plates: [
+            {
+              id: "p1",
+              name: "Bottom Plate",
+              holeIds: ["h14", "h18", "h22"],
+              color: "#854d0e",
+              isMetal: false
+            },
+            {
+              id: "p2",
+              name: "Oak Over",
+              holeIds: ["h5", "h6", "h7", "h8"],
+              color: "#b45309",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Steel Diagonal",
+              holeIds: ["h9", "h10", "h11", "h12"],
+              color: "#4a5568",
+              isMetal: true
+            }
+          ]
+        },
+        {
+          id: 6,
+          name: "Rusty Scissors",
+          maxMoves: 18,
+          screws: ["h2", "h3", "h14", "h15", "h18"],
+          holes: ["h2", "h6", "h10", "h14", "h3", "h7", "h11", "h15", "h18", "h19", "h20"],
+          plates: [
+            {
+              id: "p1",
+              name: "Shear A",
+              holeIds: ["h2", "h6", "h10", "h14"],
+              color: "#475569",
+              isMetal: true
+            },
+            {
+              id: "p2",
+              name: "Shear B",
+              holeIds: ["h3", "h7", "h11", "h15"],
+              color: "#6c7a89",
+              isMetal: true
+            },
+            {
+              id: "p3",
+              name: "Bottom Lock",
+              holeIds: ["h18", "h19", "h20"], // Blocks scissors pivots!
+              color: "#a16207",
+              isMetal: false
+            }
+          ]
+        },
+        {
+          id: 7,
+          name: "Double Cage",
+          maxMoves: 16,
+          screws: ["h1", "h4", "h13", "h16", "h11"],
+          holes: ["h1", "h2", "h3", "h4", "h13", "h14", "h15", "h16", "h7", "h11", "h15", "h19"],
+          plates: [
+            {
+              id: "p1",
+              name: "Top Bar",
+              holeIds: ["h1", "h2", "h3", "h4"],
+              color: "#c2410c",
+              isMetal: false
+            },
+            {
+              id: "p2",
+              name: "Base Guard",
+              holeIds: ["h13", "h14", "h15", "h16"],
+              color: "#27272a",
+              isMetal: true
+            },
+            {
+              id: "p3",
+              name: "Mid Spike",
+              holeIds: ["h7", "h11", "h15", "h19"], // Locked behind bars
+              color: "#a15c07",
+              isMetal: false
+            }
+          ]
+        },
+        {
+          id: 8,
+          name: "Friction Vault",
+          maxMoves: 20,
+          screws: ["h5", "h8", "h10", "h11", "h18", "h19"],
+          holes: ["h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h17", "h18", "h19", "h20"],
+          plates: [
+            {
+              id: "p1",
+              name: "Beam One",
+              holeIds: ["h5", "h6", "h7", "h8"],
+              color: "#1e293b",
+              isMetal: true
+            },
+            {
+              id: "p2",
+              name: "Beam Two",
+              holeIds: ["h9", "h10", "h11", "h12"],
+              color: "#f59e0b",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Beam Three",
+              holeIds: ["h17", "h18", "h19", "h20"],
+              color: "#475569",
+              isMetal: true
+            }
+          ]
+        },
+        {
+          id: 9,
+          name: "Symmetric Grid",
+          maxMoves: 22,
+          screws: ["h5", "h6", "h13", "h14", "h19", "h20"],
+          holes: ["h5", "h6", "h7", "h8", "h13", "h14", "h15", "h16", "h3", "h7", "h11", "h15", "h19", "h20"],
+          plates: [
+            {
+              id: "p1",
+              name: "Top Row",
+              holeIds: ["h5", "h6", "h7", "h8"],
+              color: "#ea580c",
+              isMetal: false
+            },
+            {
+              id: "p2",
+              name: "Mid Row",
+              holeIds: ["h13", "h14", "h15", "h16"],
+              color: "#3f3f46",
+              isMetal: true
+            },
+            {
+              id: "p3",
+              name: "Tall Pivot",
+              holeIds: ["h3", "h7", "h11", "h15", "h19", "h20"], // Overlaps both row elements
+              color: "#ca8a04",
+              isMetal: false
+            }
+          ]
+        },
+        {
+          id: 10,
+          name: "Hardcore Matrix",
+          maxMoves: 26,
+          screws: ["h1", "h4", "h13", "h16", "h10", "h11", "h18"],
+          holes: ["h1", "h2", "h3", "h4", "h13", "h14", "h15", "h16", "h5", "h9", "h13", "h17", "h10", "h11", "h18", "h19"],
+          plates: [
+            {
+              id: "p1",
+              name: "Gate Left",
+              holeIds: ["h5", "h9", "h13", "h17"],
+              color: "#27272a",
+              isMetal: true
+            },
+            {
+              id: "p2",
+              name: "Ceiling",
+              holeIds: ["h1", "h2", "h3", "h4"],
+              color: "#b45309",
+              isMetal: false
+            },
+            {
+              id: "p3",
+              name: "Center Truss",
+              holeIds: ["h10", "h11", "h18", "h19"], // Locked cross
+              color: "#5f6c7d",
+              isMetal: true
+            },
+            {
+              id: "p4",
+              name: "Low Slat",
+              holeIds: ["h13", "h14", "h15", "h16"],
+              color: "#d97706",
+              isMetal: false
+            }
+          ]
+        }
+      ];
+
+      // Procedural level generation for levels 11 to 50
+      const LEVELS = [...HANDMADE_LEVELS];
+      
+      for (let i = 11; i <= 50; i++) {
+        let rng = i * 42.13;
+        function getRng() {
+          let x = Math.sin(rng++) * 10000;
+          return x - Math.floor(x);
+        }
+
+        const adjs = ["Heavy", "Ancient", "Rusty", "Golden", "Chrome", "Titanium", "Mechanical", "Symmetric", "Friction", "Cross", "Overhang", "Rotational", "Gravity", "Steel", "Magnetic", "Tectonic", "Industrial", "Pivot", "Screwy", "Vaulted"];
+        const nouns = ["Grip", "Gate", "Trigger", "Anchor", "Trestle", "Shield", "Plank", "Cage", "Brace", "Slider", "Chain", "Tomb", "Cradle", "Weave", "Crossbar", "Weight", "Pendulum", "Piston", "Shear", "Trap"];
+        
+        const name = `${adjs[Math.floor(getRng() * adjs.length)]} ${nouns[Math.floor(getRng() * nouns.length)]}`;
+        
+        // Count of planks scales with progression difficulty
+        const numPlanks = 3 + Math.floor(getRng() * 2) + (i > 30 ? 1 : 0);
+        const palette = ["#b45309", "#d97706", "#27272a", "#5f6c7d", "#ea580c", "#ca8a04", "#0f766e", "#1b365d", "#5e3a21"];
+        
+        const possibleSegments = [];
+        // Add row lines
+        for (let r = 0; r < boardRows.length; r++) {
+          possibleSegments.push([`h${r*4 + 1}`, `h${r*4 + 2}`, `h${r*4 + 3}`, `h${r*4 + 4}`]);
+          possibleSegments.push([`h${r*4 + 1}`, `h${r*4 + 2}`, `h${r*4 + 3}`]);
+          possibleSegments.push([`h${r*4 + 2}`, `h${r*4 + 3}`, `h${r*4 + 4}`]);
+        }
+        // Add col lines
+        for (let c = 0; c < boardCols.length; c++) {
+          possibleSegments.push([`h${c + 1}`, `h${c + 5}`, `h${c + 9}`, `h${c + 13}`]);
+          possibleSegments.push([`h${c + 5}`, `h${c + 9}`, `h${c + 13}`, `h${c + 17}`]);
+          possibleSegments.push([`h${c + 9}`, `h${c + 13}`, `h${c + 17}`, `h${c + 21}`]);
+        }
+
+        let levelPlates = [];
+        let levelHoles = new Set();
+        let levelScrews = new Set();
+        
+        for (let p = 0; p < numPlanks; p++) {
+          let segment = possibleSegments[Math.floor(getRng() * possibleSegments.length)];
+          // Clean slice size of list
+          let size = 3 + Math.floor(getRng() * 2); 
+          let holes = segment.slice(0, Math.min(segment.length, size));
+          
+          holes.forEach(h => levelHoles.add(h));
+          
+          levelPlates.push({
+            id: `p${p+1}`,
+            name: `Bar ${p+1}`,
+            holeIds: holes,
+            color: palette[Math.floor(getRng() * palette.length)],
+            isMetal: getRng() > 0.45
+          });
+
+          // Place initially locked screws
+          if (holes.length > 0) {
+            levelScrews.add(holes[0]);
+            if (holes.length > 2 && getRng() > 0.3) {
+              levelScrews.add(holes[holes.length - 1]);
+            } else if (holes.length > 1) {
+              levelScrews.add(holes[Math.floor(holes.length / 2)]);
+            }
+          }
+        }
+
+        // Add 2-4 empty board holes for maneuvering
+        let allHoleIds = ALL_HOLES.map(h => h.id);
+        let extraCount = 2 + Math.floor(getRng() * 3);
+        for (let e = 0; e < extraCount; e++) {
+          let chosen = allHoleIds[Math.floor(getRng() * allHoleIds.length)];
+          levelHoles.add(chosen);
+        }
+
+        // Limit the active screws, ensure we always lease at least 2 empty holes in the board layout
+        let totalActiveHoles = Array.from(levelHoles);
+        let activeScrewsSet = Array.from(levelScrews).filter(sh => totalActiveHoles.includes(sh));
+        while (activeScrewsSet.length >= totalActiveHoles.length - 2 && activeScrewsSet.length > 2) {
+          activeScrewsSet.pop();
+        }
+        
+        // Ensure at least 2 standard pinning screws are available
+        if (activeScrewsSet.length < 2 && totalActiveHoles.length >= 3) {
+          activeScrewsSet = totalActiveHoles.slice(0, 2);
+        }
+
+        const movesLimit = 10 + (numPlanks * 3) + Math.floor(getRng() * 6);
+
+        LEVELS.push({
+          id: i,
+          name: name,
+          maxMoves: movesLimit,
+          screws: activeScrewsSet,
+          holes: totalActiveHoles,
+          plates: levelPlates
+        });
+      }
+
+      // STATE TRACKING GLOBALS
+      let currentLevelId = null;
+      let activeLevel = null;
+      let screws = [];          // Array of active screw board hole IDs
+      let activeScrewId = null;  // Hole ID of screw lifted in your hand (null if empty hands)
+      let plates = [];          // Live simulation plate objects
+      let moves = 0;
+      let timer = 0;
+      let timerInterval = null;
+      let particles = [];
+      let historyStack = [];
+      let isPlaying = false;
+      let unlockedLevels = [1];
+      let bestScores = {};       // Saved best moves per level
+      let openedChests = [];     // Milestone chests unlocked
+
+      // Load progress persistence from localStorage
+      function loadProgress() {
+        try {
+          const storedUnlocked = localStorage.getItem("gulberg_unlocked_stages");
+          if (storedUnlocked) {
+            unlockedLevels = JSON.parse(storedUnlocked);
+          }
+          const storedScores = localStorage.getItem("gulberg_best_stats");
+          if (storedScores) {
+            bestScores = JSON.parse(storedScores);
+          }
+          const storedChests = localStorage.getItem("gulberg_opened_chests");
+          if (storedChests) {
+            openedChests = JSON.parse(storedChests);
+          }
+        } catch(e) {
+          console.error("Local storage progress retrieval failed:", e);
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem("gulberg_unlocked_stages", JSON.stringify(unlockedLevels));
+          localStorage.setItem("gulberg_best_stats", JSON.stringify(bestScores));
+          localStorage.setItem("gulberg_opened_chests", JSON.stringify(openedChests));
+        } catch(e) {
+          console.error("Local storage updates failed:", e);
+        }
+      }
+
+      // DOM Reference linking
+      const menuView = document.getElementById("menu-view");
+      const gameView = document.getElementById("game-view");
+      const levelsGrid = document.getElementById("levels-grid");
+      const progressText = document.getElementById("progress-text");
+      const statsPanel = document.getElementById("stats-panel");
+      const btnBack = document.getElementById("btn-back");
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      
+      const headerTitle = document.getElementById("header-title");
+      const currentStageTitle = document.getElementById("current-stage-title");
+      const bestScoreLabel = document.getElementById("best-score-label");
+      
+      const movesLabel = document.getElementById("moves-label");
+      const timerLabel = document.getElementById("timer-label");
+      const guideBar = document.getElementById("guide-bar");
+      const gameToast = document.getElementById("game-toast");
+
+      const btnUndo = document.getElementById("btn-undo");
+      const btnReset = document.getElementById("btn-reset");
+      const btnAudio = document.getElementById("btn-audio");
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+
+      const questProgressBar = document.getElementById("quest-progress-bar");
+      const starCounterTag = document.getElementById("star-counter-tag");
+      const gameDifficultyBadge = document.getElementById("game-difficulty-badge");
+
+      const modalView = document.getElementById("modal-view");
+      const modalCard = document.getElementById("modal-card");
+      const modalTrophy = document.getElementById("modal-trophy");
+      const modalTitle = document.getElementById("modal-title");
+      const modalDesc = document.getElementById("modal-desc");
+      const modalStars = document.getElementById("modal-stars");
+      const modalStatMoves = document.getElementById("modal-stat-moves");
+      const modalStatTime = document.getElementById("modal-stat-time");
+      const btnModalAction = document.getElementById("btn-modal-action");
+      const btnModalMenu = document.getElementById("btn-modal-menu");
+
+      // Pointer / cursor state info
+      let pointerPos = { x: 250, y: 300 };
+
+      // Initialize sound trigger toggle
+      btnAudio.addEventListener("click", () => {
+        const val = audio.toggleMute();
+        btnAudio.innerText = val ? "🔇" : "🔊";
+      });
+
+      // IMMERSIVE FULLSCREEN FLUID CONTROLLERS with custom sizing triggers
+      let isCinemaZoom = false;
+      btnFullscreen.addEventListener("click", () => {
+        try {
+          audio.playScrewIn();
+          if (!document.fullscreenElement) {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+              docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              docEl.webkitRequestFullscreen();
+            } else if (docEl.msRequestFullscreen) {
+              docEl.msRequestFullscreen();
+            } else {
+              toggleCinemaZoom();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+              document.msExitFullscreen();
+            }
+          }
+        } catch (err) {
+          toggleCinemaZoom();
+        }
+      });
+
+      function updateFullscreenUi() {
+        if (document.fullscreenElement) {
+          btnFullscreen.innerHTML = "📴";
+          btnFullscreen.title = "Exit Fullscreen Arena";
+          btnFullscreen.classList.add("bg-amber-600");
+        } else {
+          btnFullscreen.innerHTML = "⛶";
+          btnFullscreen.title = "Enter Fullscreen Arena";
+          btnFullscreen.classList.remove("bg-amber-600");
+        }
+      }
+      document.addEventListener("fullscreenchange", updateFullscreenUi);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenUi);
+
+      function toggleCinemaZoom() {
+        isCinemaZoom = !isCinemaZoom;
+        const mainContainer = document.querySelector("main");
+        if (isCinemaZoom) {
+          triggerToast("Immersive HD Theater mode active!");
+          mainContainer.classList.add("fixed", "inset-0", "z-40", "bg-[#0a0503]/98", "p-4", "flex", "items-center", "justify-center");
+          btnFullscreen.classList.add("bg-amber-600");
+          btnFullscreen.innerHTML = "📴";
+        } else {
+          triggerToast("Immersive HD mode closed");
+          mainContainer.classList.remove("fixed", "inset-0", "z-40", "bg-[#0a0503]/98", "p-4", "flex", "items-center", "justify-center");
+          btnFullscreen.classList.remove("bg-amber-600");
+          btnFullscreen.innerHTML = "⛶";
+        }
+      }
+
+      // Show temporary screen alert toast
+      function triggerToast(text) {
+        gameToast.innerText = text;
+        gameToast.style.opacity = "1";
+        gameToast.style.transform = "translate(-50%, 0) scale(1.05)";
+        setTimeout(() => {
+          gameToast.style.opacity = "0";
+          gameToast.style.transform = "translate(-50%, 0) scale(0.9)";
+        }, 1300);
+      }
+
+      // QUESTS AND STARS METRICS EVALUATION
+      function calculateTotalStars() {
+        let total = 0;
+        LEVELS.forEach(lvl => {
+          const best = bestScores[lvl.id];
+          if (best !== undefined) {
+            if (best <= Math.ceil(lvl.maxMoves * 0.55)) total += 3;
+            else if (best <= Math.ceil(lvl.maxMoves * 0.85)) total += 2;
+            else total += 1;
+          }
+        });
+        return total;
+      }
+
+      const CHEST_STEPS = [
+        { id: 1, target: 5, emoji: "🪵", openEmoji: "🎁", name: "Timber Chest", msg: "Aasan Timber Chest khul gaya! Aapko milay +100 XP aur aasan levels guide!" },
+        { id: 2, target: 15, emoji: "⚙️", openEmoji: "🎉", name: "Iron Vault", msg: "Shandar Iron Vault khul gaya! Aapko milay +250 Coins aur iron mechanics kit!" },
+        { id: 3, target: 30, emoji: "👑", openEmoji: "💎", name: "Royal Gold Coffer", msg: "Bemisaal Royal Gold Coffer khul gaya! Aapko milay Royal Golden Splines Pack!" },
+        { id: 4, target: 50, emoji: "🔮", openEmoji: "🏆", name: "Ancient Relic Artifact", msg: "Mubarak ho! Mubarak ho! Ancient Relic khul gaya! Aap bane Ultimate Gulberg Block Master!" }
+      ];
+
+      function updateAdventureQuestUI() {
+        loadProgress();
+        const starCount = calculateTotalStars();
+        if (starCounterTag) {
+          starCounterTag.innerText = `⭐ ${starCount}/150`;
+        }
+        
+        // Progress percentage metrics based on stages cleared
+        const totalCleared = unlockedLevels.length - 1;
+        const percent = Math.min(100, Math.max(4, Math.round((totalCleared / 50) * 100)));
+        if (questProgressBar) {
+          questProgressBar.style.width = percent + "%";
+        }
+
+        CHEST_STEPS.forEach(cs => {
+          const btn = document.getElementById(`chest-btn-${cs.id}`);
+          const emojiSpan = document.getElementById(`chest-emoji-${cs.id}`);
+          const labelSpan = document.getElementById(`chest-label-${cs.id}`);
+          
+          if (!btn || !emojiSpan || !labelSpan) return;
+
+          const isUnlocked = unlockedLevels.length >= cs.target;
+          const isOpened = openedChests.includes(cs.id);
+
+          if (isOpened) {
+            emojiSpan.innerText = cs.openEmoji;
+            emojiSpan.className = "text-lg";
+            labelSpan.innerText = "Claimed";
+            labelSpan.className = "text-[7px] text-emerald-400 font-bold uppercase";
+            btn.className = "bg-[#18100a] border border-emerald-950/60 rounded-xl p-1.5 flex flex-col items-center gap-0.5 opacity-70 cursor-default";
+          } else if (isUnlocked) {
+            emojiSpan.innerText = cs.emoji;
+            emojiSpan.className = "text-lg animate-pulseshine col-span-2";
+            labelSpan.innerText = "OPEN!";
+            labelSpan.className = "text-[7px] text-yellow-400 font-black uppercase tracking-wider animate-pulse";
+            btn.className = "bg-[#3e2518] border-2 border-amber-400 rounded-xl p-1.5 transition-all active:scale-95 flex flex-col items-center gap-0.5 shadow-md shadow-amber-950/50 cursor-pointer animate-pulse";
+          } else {
+            emojiSpan.innerText = cs.emoji;
+            emojiSpan.className = "text-lg opacity-40 filter grayscale";
+            labelSpan.innerText = `Lvl ${cs.target}`;
+            labelSpan.className = "text-[7px] text-stone-500 font-medium";
+            btn.className = "bg-[#1c110a] border border-[#2e1c12] rounded-xl p-1.5 flex flex-col items-center gap-0.5 opacity-50 cursor-not-allowed";
+          }
+        });
+      }
+
+      // Add listeners for Milestone Chest Claims
+      CHEST_STEPS.forEach(cs => {
+        const btn = document.getElementById(`chest-btn-${cs.id}`);
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const isUnlocked = unlockedLevels.length >= cs.target;
+            const isOpened = openedChests.includes(cs.id);
+            
+            if (isOpened) {
+              audio.playClink(true);
+              triggerToast("Pehle hi claim kiya ja chuka hai!");
+              return;
+            }
+            if (!isUnlocked) {
+              audio.playError();
+              triggerToast(`Pehle Level ${cs.target} clear karein!`);
+              return;
+            }
+            
+            // Claiming chest
+            openedChests.push(cs.id);
+            saveProgress();
+            audio.playVictory();
+            
+            // Shower the viewport canvas center coordinates with glowing claim sparks
+            for (let i = 0; i < 45; i++) {
+              particles.push({
+                x: 250 + (Math.random() - 0.5) * 160,
+                y: 300 + (Math.random() - 0.5) * 200,
+                vx: (Math.random() - 0.5) * 12,
+                vy: (Math.random() - 0.5) * 10 - 4,
+                color: ["#fbbf24", "#34d399", "#60a5fa", "#f43f5e", "#a78bfa"][Math.floor(Math.random() * 5)],
+                alpha: 1.0,
+                size: 5 + Math.random() * 6,
+                decay: 0.015 + Math.random() * 0.02,
+                type: Math.random() > 0.4 ? 'star' : 'splinter',
+                spinAngle: Math.random() * Math.PI,
+                spin: (Math.random() - 0.5) * 0.2
+              });
+            }
+
+            // Repurpose game modal to claim awards
+            modalTrophy.innerText = cs.openEmoji;
+            modalTitle.innerText = cs.name;
+            modalDesc.innerText = cs.msg;
+            modalStars.innerHTML = "⭐ ✨ 🎁 ✨ ⭐";
+            modalStatMoves.innerText = "+1 CLAIMED";
+            modalStatTime.innerText = "★ AWESOME";
+            btnModalAction.innerText = "Wah Ji Wah! Boht Shukur!";
+            
+            modalView.style.opacity = "1";
+            modalView.style.pointerEvents = "auto";
+            modalCard.style.transform = "scale(1)";
+            
+            updateAdventureQuestUI();
+          });
+        }
+      });
+
+      // Levels selector Grid generator
+      function drawLevelsMenu() {
+        loadProgress();
+        updateAdventureQuestUI();
+        levelsGrid.innerHTML = "";
+        
+        progressText.innerText = `${unlockedLevels.length} / 50 Unlocked`;
+        
+        LEVELS.forEach(lvl => {
+          const isUnlocked = unlockedLevels.includes(lvl.id);
+          const best = bestScores[lvl.id];
+          
+          const btn = document.createElement("button");
+          btn.className = `p-2 rounded-2xl border flex flex-col justify-between items-center transition-all aspect-square outline-none relative hover:-translate-y-1 ${
+            isUnlocked 
+              ? "bg-[#2d1b11] border-[#5d3822] hover:border-amber-400 hover:bg-[#3d2518] text-white active:scale-95 cursor-pointer shadow-[0_4px_0_#150d08]"
+              : "bg-[#100a06] border-[#1e110a] text-stone-600 opacity-40 cursor-not-allowed"
+          }`;
+          btn.disabled = !isUnlocked;
+          
+          let starsHtml = "";
+          if (isUnlocked && best !== undefined) {
+            let sCount = 1;
+            if (best <= Math.ceil(lvl.maxMoves * 0.55)) sCount = 3;
+            else if (best <= Math.ceil(lvl.maxMoves * 0.85)) sCount = 2;
+            starsHtml = `<span class="text-[8px] text-yellow-400 font-bold tracking-tight">${"★".repeat(sCount)}${"☆".repeat(3 - sCount)}</span>`;
+          } else {
+            starsHtml = isUnlocked ? `<span class="text-[7.5px] text-amber-500/70 font-semibold font-block">Unplayed</span>` : `🔒`;
+          }
+
+          btn.innerHTML = `
+            <div class="text-[8px] font-bold text-stone-500 tracking-wider">STAGE</div>
+            <div class="text-[17px] font-black text-amber-400 leading-none font-block drop-shadow">${lvl.id}</div>
+            <div class="w-full text-center truncate text-[7.5px] font-medium text-stone-300 px-0.5">${lvl.name}</div>
+            <div class="leading-none mt-0.5">${starsHtml}</div>
+          `;
+          
+          btn.addEventListener("click", () => {
+            if (isUnlocked) {
+              audio.playScrewIn();
+              setupLevel(lvl.id);
+            }
+          });
+          levelsGrid.appendChild(btn);
+        });
+      }
+
+      // Convert a static design stage into interactive simulated live objects
+      function setupLevel(lvlId) {
+        lvlId = Number(lvlId);
+        currentLevelId = lvlId;
+        activeLevel = LEVELS.find(l => l.id === lvlId);
+        
+        screws = [...activeLevel.screws];
+        activeScrewId = null;
+        moves = 0;
+        timer = 0;
+        particles = [];
+        historyStack = [];
+        isPlaying = true;
+
+        // Reset game timer values
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          timer++;
+          updateLiveStats();
+        }, 1000);
+
+        // Convert plate lines definitions on load
+        plates = activeLevel.plates.map(p => {
+          // Find board coordinates for each designed hole
+          const holeCoords = p.holeIds.map(hId => {
+            const h = ALL_HOLES.find(item => item.id === hId);
+            return h ? { id: hId, x: h.x, y: h.y } : { id: hId, x: 250, y: 300 };
+          });
+
+          // Compute Center of Mass (perfect centroid)
+          const sumX = holeCoords.reduce((sum, h) => sum + h.x, 0);
+          const sumY = holeCoords.reduce((sum, h) => sum + h.y, 0);
+          const cx = sumX / holeCoords.length;
+          const cy = sumY / holeCoords.length;
+
+          // Compute local relative offsets
+          const localHoles = holeCoords.map(hc => ({
+            id: hc.id,
+            x: hc.x - cx,
+            y: hc.y - cy
+          }));
+
+          // Current active locks on this plate matching board screws
+          const currentlyPinned = p.holeIds.filter(hId => screws.includes(hId));
+
+          // Generate reasonable physical properties
+          const halfLength = localHoles.length * 36;
+          const mass = 1.0;
+          // Inertia of bar rotating around center
+          const inertia = mass * (halfLength * halfLength) / 12;
+
+          return {
+            id: p.id,
+            name: p.name,
+            holeIds: [...p.holeIds],
+            color: p.color,
+            isMetal: p.isMetal,
+            x: cx,
+            y: cy,
+            vx: 0,
+            vy: 0,
+            angle: 0,       // current swing angle (rad)
+            va: 0,          // angular velocity (rad/s)
+            mass: mass,
+            inertia: inertia,
+            localHoles: localHoles,
+            anchors: currentlyPinned,
+            isCleared: false
+          };
+        });
+
+        // Toggle Visual view layers
+        menuView.classList.add("hidden");
+        gameView.classList.remove("hidden");
+        statsPanel.classList.remove("hidden");
+        btnBack.classList.remove("hidden");
+
+        currentStageTitle.innerText = `Stage ${currentLevelId}: ${activeLevel.name}`;
+        
+        const best = bestScores[currentLevelId];
+        bestScoreLabel.innerText = best !== undefined ? `Best: ${best} moves` : `Best: --`;
+        
+        updateLiveStats();
+        guideBar.innerText = "Tap any golden screw to loosen, then click an empty grid hole.";
+      }
+
+      function updateLiveStats() {
+        movesLabel.innerText = `${moves}/${activeLevel.maxMoves}`;
+        
+        const minutes = Math.floor(timer / 60);
+        const seconds = (timer % 60).toString().padStart(2, "0");
+        timerLabel.innerText = `${minutes}:${seconds}`;
+
+        // Redden text alert if moves are getting critical
+        if (activeLevel.maxMoves - moves <= 2) {
+          movesLabel.className = "text-xs font-black text-rose-500 font-mono animate-pulse";
+        } else {
+          movesLabel.className = "text-xs font-black text-amber-500 font-mono";
+        }
+      }
+
+      // Sparks particle burst generator with 3D toy splinters
+      function createSparks(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const speed = 2.0 + Math.random() * 4.0;
+          const typeRand = Math.random();
+          let pType = 'spark';
+          if (typeRand > 0.72) pType = 'star';
+          else if (typeRand > 0.44) pType = 'splinter';
+
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed - 1.0,
+            color: color,
+            alpha: 1.0,
+            size: 3 + Math.random() * 4,
+            decay: 0.03 + Math.random() * 0.03,
+            type: pType,
+            spinAngle: Math.random() * Math.PI,
+            spin: (Math.random() - 0.5) * 0.12
+          });
+        }
+      }
+
+      // Simple game state stack snapshotting for infinite Undo operations
+      function pushToHistory() {
+        const snap = {
+          screws: [...screws],
+          activeScrewId: activeScrewId,
+          moves: moves,
+          plates: plates.map(p => ({
+            id: p.id,
+            x: p.x,
+            y: p.y,
+            vx: p.vx,
+            vy: p.vy,
+            angle: p.angle,
+            va: p.va,
+            anchors: [...p.anchors],
+            isCleared: p.isCleared
+          }))
+        };
+        historyStack.push(snap);
+      }
+
+      // Execute backtracking move reversion
+      btnUndo.addEventListener("click", () => {
+        if (!isPlaying || historyStack.length === 0) {
+          audio.playError();
+          triggerToast("Nothing to Undo!");
+          return;
+        }
+        
+        audio.playUnscrew();
+        const snap = historyStack.pop();
+        
+        screws = snap.screws;
+        activeScrewId = snap.activeScrewId;
+        moves = snap.moves;
+        
+        snap.plates.forEach(snapP => {
+          const realP = plates.find(p => p.id === snapP.id);
+          if (realP) {
+            realP.x = snapP.x;
+            realP.y = snapP.y;
+            realP.vx = snapP.vx;
+            realP.vy = snapP.vy;
+            realP.angle = snapP.angle;
+            realP.va = snapP.va;
+            realP.anchors = snapP.anchors;
+            realP.isCleared = snapP.isCleared;
+          }
+        });
+
+        updateLiveStats();
+        guideBar.innerText = activeScrewId ? "Screw picked up! Double check your target empty hole placement." : "Turn reversed! Choose your actions strategically.";
+      });
+
+      // Quick levels resetting
+      btnReset.addEventListener("click", () => {
+        if (currentLevelId !== null) {
+          audio.playVictory();
+          setupLevel(currentLevelId);
+        }
+      });
+
+      // Exit back directly to menu selections
+      btnBack.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        isPlaying = false;
+        
+        menuView.classList.remove("hidden");
+        gameView.classList.add("hidden");
+        statsPanel.classList.add("hidden");
+        btnBack.classList.add("hidden");
+        
+        drawLevelsMenu();
+      });
+
+      // CORE ROTATIONAL PHYSICS ITERATIONS LOOP (Euler integrated coordinates updater)
+      let previousTime = Date.now();
+      function updatePhysicsLoop() {
+        const now = Date.now();
+        const dt = Math.min((now - previousTime) / 1000, 0.032); // Limit frame leaps
+        previousTime = now;
+
+        if (isPlaying && activeLevel) {
+          // 1. Process custom glowing dust particles
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.15; // Gravity influence on wood splinters/sparks
+            if (p.spin !== undefined) {
+              p.spinAngle = (p.spinAngle || 0) + p.spin;
+            }
+            p.alpha -= p.decay;
+          });
+          particles = particles.filter(p => p.alpha > 0);
+
+          let remainingCount = 0;
+
+          // 2. Loop each active plate
+          plates.forEach(p => {
+            if (p.isCleared) return;
+            remainingCount++;
+
+            const currentPinCount = p.anchors.length;
+
+            // Scenario A: Static stable hold (2 or more secure screws anchoring it)
+            if (currentPinCount >= 2) {
+              // Plate is perfectly locked. Snaps gently back to ideal grid socket alignments
+              const designCoords = p.holeIds.map(hId => {
+                const bHole = ALL_HOLES.find(itm => itm.id === hId);
+                return bHole ? { x: bHole.x, y: bHole.y } : { x: 250, y: 300 };
+              });
+              
+              const averageX = designCoords.reduce((a, b) => a + b.x, 0) / designCoords.length;
+              const averageY = designCoords.reduce((a, b) => a + b.y, 0) / designCoords.length;
+
+              // Ease it immediately back to original positions & damp velocities
+              p.x = p.x * 0.7 + averageX * 0.3;
+              p.y = p.y * 0.7 + averageY * 0.3;
+              p.angle = p.angle * 0.7;
+              p.vx = p.vy = p.va = 0;
+            }
+            // Scenario B: Swinging hinge (Exactly ONE active pin)
+            else if (currentPinCount === 1) {
+              const pivotId = p.anchors[0];
+              const bHole = ALL_HOLES.find(itm => itm.id === pivotId);
+              const localOffset = p.localHoles.find(lh => lh.id === pivotId);
+
+              if (bHole && localOffset) {
+                // Radial geometry
+                const rx = localOffset.x;
+                const ry = localOffset.y;
+                const rRadius = Math.sqrt(rx * rx + ry * ry);
+
+                // Pivot parameters
+                // Torque exerted on the hinge by gravity acting on mass at centroid
+                // Centroid offset in global coordinates from the pivot
+                const gxOffset = - (rx * Math.cos(p.angle) - ry * Math.sin(p.angle));
+                const gyOffset = - (rx * Math.sin(p.angle) + ry * Math.cos(p.angle));
+
+                const forceGravityY = p.mass * 980; // Gravity constant scaled down for aesthetic feel
+                const pivotTorque = gxOffset * forceGravityY;
+
+                // Rotational inertias
+                const finalInertia = p.inertia + p.mass * (rRadius * rRadius);
+                let alpha = pivotTorque / finalInertia;
+
+                // Friction damping
+                alpha -= p.va * 2.8;
+
+                p.va += alpha * dt;
+                
+                // Limit maximum angular velocity to prevent clipping glitches
+                p.va = Math.max(-12, Math.min(12, p.va));
+                p.angle += p.va * dt;
+
+                // Reposition the center of mass around the static anchor hinge
+                const rotatedX = rx * Math.cos(p.angle) - ry * Math.sin(p.angle);
+                const rotatedY = rx * Math.sin(p.angle) + ry * Math.cos(p.angle);
+
+                p.x = bHole.x - rotatedX;
+                p.y = bHole.y - rotatedY;
+                p.vx = p.vy = 0;
+
+                // COLLISION CHECK: Does this swinging plate collide with any active, distinct screw on the board?
+                screws.forEach(shId => {
+                  if (shId === pivotId) return; // Do not check the hinge pivot itself
+                  
+                  const otherScrew = ALL_HOLES.find(item => item.id === shId);
+                  if (otherScrew) {
+                    // Check capsule interaction
+                    const collMetric = testPointSegmentDistance(otherScrew.x, otherScrew.y, p);
+                    if (collMetric.dist < 26) { // Intersection radius padding
+                      // Reverse rotation, bounce off with physical elasticity, clank sound
+                      if (Math.abs(p.va) > 0.4) {
+                        audio.playClink(p.isMetal);
+                        createSparks(otherScrew.x, otherScrew.y, p.isMetal ? "#ffffff" : "#c27c38", 5);
+                      }
+                      
+                      // Elastic reflection bounce
+                      p.va = - p.va * 0.45;
+                      
+                      // Move angle slightly out of penetration
+                      const pushDir = collMetric.sideFactor > 0 ? 0.05 : -0.05;
+                      p.angle += pushDir;
+                    }
+                  }
+                });
+
+                // Periodically play subtle creaks if swinging rapidly
+                if (Math.abs(p.va) > 1.6 && Math.random() < 0.04) {
+                  audio.playClink(p.isMetal);
+                }
+              }
+            }
+            // Scenario C: Free-fall tumbles (ZERO active pins holding the plate)
+            else {
+              p.vy += 1100 * dt; // physical gravity downwards acceleration
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.angle += p.va * dt;
+
+              // Give a small random torque bump to look dynamic
+              if (Math.abs(p.va) < 0.1) {
+                p.va = (Math.random() - 0.5) * 5;
+              }
+
+              // Once falling off-screen, mark as completely cleared
+              if (p.y > 670) {
+                p.isCleared = true;
+                audio.playPlankFall(p.isMetal);
+                createSparks(p.x, 595, p.color, 16);
+              }
+            }
+          });
+
+          // Check Win metrics
+          if (remainingCount === 0 && isPlaying) {
+            triggerWinOverlay();
+          }
+        }
+
+        // Draw fresh frame
+        renderBoardCanvas();
+        requestAnimationFrame(updatePhysicsLoop);
+      }
+
+      // Segment distance testing: Find closest point on plate capsule to test coordinates
+      function testPointSegmentDistance(px, py, plate) {
+        const lhStart = plate.localHoles[0];
+        const lhEnd = plate.localHoles[plate.localHoles.length - 1];
+
+        // Global transformed endpoints
+        const x_start = plate.x + (lhStart.x * Math.cos(plate.angle) - lhStart.y * Math.sin(plate.angle));
+        const y_start = plate.y + (lhStart.x * Math.sin(plate.angle) + lhStart.y * Math.cos(plate.angle));
+
+        const x_end = plate.x + (lhEnd.x * Math.cos(plate.angle) - lhEnd.y * Math.sin(plate.angle));
+        const y_end = plate.y + (lhEnd.x * Math.sin(plate.angle) + lhEnd.y * Math.cos(plate.angle));
+
+        const dx = x_end - x_start;
+        const dy = y_end - y_start;
+        const lenSq = dx * dx + dy * dy;
+
+        let t = 0;
+        if (lenSq > 0) {
+          t = ((px - x_start) * dx + (py - y_start) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+        }
+
+        const cx = x_start + t * dx;
+        const cy = y_start + t * dy;
+
+        const rx = px - cx;
+        const ry = py - cy;
+        const dist = Math.sqrt(rx * rx + ry * ry);
+
+        // Deterministic check to know which side of segment the point sits
+        const cross = dx * (py - y_start) - dy * (px - x_start);
+        const sideFactor = cross >= 0 ? 1 : -1;
+
+        return { dist, sideFactor };
+      }
+
+      // HIGH-FIDELITY CANVAS RENDERING SYSTEM
+      function renderBoardCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. Draw a stunning partitioned wood plank table background
+        ctx.fillStyle = "#150d09";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw multiple vertical timber board panels
+        const panelWidth = 100;
+        ctx.fillStyle = "#1b100b";
+        for (let i = 0; i < canvas.width; i += panelWidth * 2) {
+          ctx.fillRect(i, 0, panelWidth, canvas.height);
+        }
+
+        // Draw wood panel board separating dividers
+        ctx.strokeStyle = "#080402";
+        ctx.lineWidth = 4;
+        for (let i = panelWidth; i < canvas.width; i += panelWidth) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, canvas.height);
+          ctx.stroke();
+        }
+
+        // Draw subtle wood grain fibers onto background panels
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.012)";
+        ctx.lineWidth = 1;
+        for (let l = 15; l < canvas.width; l += 25) {
+          ctx.beginPath();
+          ctx.moveTo(l, 0);
+          ctx.lineTo(l + (l % 10 - 5), canvas.height);
+          ctx.stroke();
+        }
+
+        if (!activeLevel) return;
+
+        // 2. Draw basic grid backgrounds / board washer collar rings
+        ALL_HOLES.forEach(h => {
+          const isPlayable = activeLevel.holes.includes(h.id);
+          
+          // Outer collar backplate shadow
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, isPlayable ? 14 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#0c0604";
+          ctx.fill();
+
+          if (isPlayable) {
+            // Shiny copper grommet rim
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 14, 0, Math.PI * 2);
+            ctx.strokeStyle = "#432515";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 11, 0, Math.PI * 2);
+            ctx.strokeStyle = "#1f0d06";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        });
+
+        // 3. Render Simulated physical Plates (from bottom to top)
+        plates.forEach(p => {
+          if (p.isCleared) return;
+
+          ctx.save();
+          // Translate and rotate around plate centroid coordinates
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+
+          const lhStart = p.localHoles[0];
+          const lhEnd = p.localHoles[p.localHoles.length - 1];
+
+          // Compute exact bounding rectangular shapes for perfect flat wood blocks
+          const dx = lhEnd.x - lhStart.x;
+          const dy = lhEnd.y - lhStart.y;
+          const len = Math.sqrt(dx * dx + dy * dy);
+          
+          const tx = len > 0 ? dx / len : 1;
+          const ty = len > 0 ? dy / len : 0;
+          const nx = -ty;
+          const ny = tx;
+
+          // Cute wood toy thick dimension guidelines
+          const blockHalfWidth = 16.5;
+          const blockEndExtension = 17;
+
+          // Compute the 4 outer corner coordinates of the polygon block
+          const x1 = lhStart.x - tx * blockEndExtension - nx * blockHalfWidth;
+          const y1 = lhStart.y - ty * blockEndExtension - ny * blockHalfWidth;
+
+          const x2 = lhStart.x - tx * blockEndExtension + nx * blockHalfWidth;
+          const y2 = lhStart.y - ty * blockEndExtension + ny * blockHalfWidth;
+
+          const x3 = lhEnd.x + tx * blockEndExtension + nx * blockHalfWidth;
+          const y3 = lhEnd.y + ty * blockEndExtension + ny * blockHalfWidth;
+
+          const x4 = lhEnd.x + tx * blockEndExtension - nx * blockHalfWidth;
+          const y4 = lhEnd.y + ty * blockEndExtension - ny * blockHalfWidth;
+
+          // 1. Draw solid wood panel block ambient drop shadow
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.44)";
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 7;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.lineTo(x4, y4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 2. Draw colorful cartoon base solid frame
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.lineTo(x4, y4);
+          ctx.closePath();
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          // 3. Draw style textures (iron rivets vs wood fibers)
+          if (p.isMetal) {
+            // Shiny diagonal steel gloss
+            ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.lineTo(x3 - (x3-x2)*0.5, y3 - (y3-y2)*0.5);
+            ctx.lineTo(x4 - (x4-x1)*0.5, y4 - (y4-y1)*0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Stitch borders
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(lhStart.x, lhStart.y);
+            ctx.lineTo(lhEnd.x, lhEnd.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            // Center veneer fiber highlight stripe
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(lhStart.x, lhStart.y);
+            ctx.lineTo(lhEnd.x, lhEnd.y);
+            ctx.stroke();
+
+            // Beautiful timber growths rings loops
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(lhStart.x, lhStart.y, 20, 0, Math.PI * 0.4);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(lhEnd.x, lhEnd.y, 22, Math.PI, Math.PI * 1.35);
+            ctx.stroke();
+          }
+
+          // 4. White inner beveling shine (top & left margins)
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // 5. Black deep shading bevels
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+          ctx.beginPath();
+          ctx.moveTo(x3, y3);
+          ctx.lineTo(x4, y4);
+          ctx.stroke();
+
+          // 6. Beautiful heavy cartoon ink frame border
+          ctx.strokeStyle = "#1a0f0a";
+          ctx.lineWidth = 4.25;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.lineTo(x4, y4);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Washer holes
+          p.localHoles.forEach(lh => {
+            // Silver washer highlight ring
+            ctx.beginPath();
+            ctx.arc(lh.x, lh.y, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#0c0604";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(lh.x, lh.y, 10, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+
+          ctx.restore();
+        });
+
+        // 4. Render active Screws heads currently located on the board
+        screws.forEach(shId => {
+          const bHole = ALL_HOLES.find(itm => itm.id === shId);
+          if (bHole) {
+            renderScrewsCaps(bHole.x, bHole.y);
+          }
+        });
+
+        // 5. Draw active glowing sparks and animated splinters
+        particles.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+
+          if (p.type === 'star') {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.spinAngle || 0);
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+              ctx.lineTo(0, -p.size);
+              ctx.rotate(Math.PI / 4);
+              ctx.lineTo(0, -p.size * 0.35);
+              ctx.rotate(Math.PI / 4);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else if (p.type === 'splinter') {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.spinAngle || 0);
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 6. Draw lifted screw directly in your floating hand coordinates
+        if (activeScrewId !== null) {
+          // Render floating shadow
+          ctx.beginPath();
+          ctx.arc(pointerPos.x + 4, pointerPos.y + 8, 18, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0,0,0,0.5)";
+          ctx.fill();
+
+          renderScrewsCaps(pointerPos.x, pointerPos.y, 1.25);
+        }
+      }
+
+      // Beautiful gold brass head screws generator
+      function renderScrewsCaps(x, y, scale = 1.0) {
+        const radius = 13.5 * scale;
+        
+        ctx.save();
+        
+        // Shiny gold metallic face gradients
+        const radialGrad = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.3, radius * 0.15, x, y, radius);
+        radialGrad.addColorStop(0, "#ffeaaa");
+        radialGrad.addColorStop(0.35, "#dfa32b");
+        radialGrad.addColorStop(0.8, "#a16207");
+        radialGrad.addColorStop(1, "#3f1a01");
+
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = radialGrad;
+        ctx.fill();
+
+        // Dark bevel borders
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#1f0d01";
+        ctx.lineWidth = 1.5 * scale;
+        ctx.stroke();
+
+        // Phillips Cross drive-head notches
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 4); // Cool diagonal orientation
+
+        ctx.strokeStyle = "#1a0800";
+        ctx.lineWidth = 3.3 * scale;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.5, 0);
+        ctx.lineTo(radius * 0.5, 0);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.5);
+        ctx.lineTo(0, radius * 0.5);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // MOUSE / TOUCH POINTER EVENT LISTENERS BINDING
+      function handlePointerDown(e) {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        
+        // Find pointer touch inputs
+        const touch = e.touches ? e.touches[0] : e;
+        const px = touch.clientX;
+        const py = touch.clientY;
+
+        // Scaled coordinates
+        const x = ((px - rect.left) / rect.width) * canvas.width;
+        const y = ((py - rect.top) / rect.height) * canvas.height;
+
+        pointerPos = { x, y };
+
+        if (!isPlaying || !activeLevel) return;
+
+        // Action A: Hands are empty. Try picking up an active golden screw
+        if (activeScrewId === null) {
+          const clickedScrew = screws.find(shId => {
+            const h = ALL_HOLES.find(itm => itm.id === shId);
+            if (!h) return false;
+            const distance = Math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y));
+            return distance < 22; // Tolerance target hit-radius
+          });
+
+          if (clickedScrew) {
+            pushToHistory();
+            audio.playUnscrew();
+            
+            activeScrewId = clickedScrew;
+            screws = screws.filter(shId => shId !== clickedScrew);
+            moves++;
+
+            const h = ALL_HOLES.find(itm => itm.id === clickedScrew);
+            if (h) createSparks(h.x, h.y, "#ffd25a", 12);
+
+            // Recalculate plate locks/anchors instantly
+            plates.forEach(p => {
+              if (p.isCleared) return;
+              p.anchors = p.anchors.filter(shId => shId !== clickedScrew);
+              
+              // Moment of weight release: if anchors drop to 0, blast plate down with a small push!
+              if (p.anchors.length === 0) {
+                p.vy = 110;
+                p.vx = (Math.random() - 0.5) * 80;
+                p.va = (Math.random() - 0.5) * 4.0;
+              }
+            });
+
+            updateLiveStats();
+            guideBar.innerText = "Screw lifted! Tap any empty hole on the board to screw it in.";
+            
+            // Check out moves exhausted triggers
+            checkMovesLimit();
+            
+          } else {
+            // Unsuccessful tap click
+            audio.playError();
+          }
+        }
+        // Action B: Screws is in hand. Try placing it in an empty hole
+        else {
+          const targetHole = ALL_HOLES.find(h => {
+            if (!activeLevel.holes.includes(h.id)) return false;
+            const distance = Math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y));
+            return distance < 24;
+          });
+
+          if (targetHole) {
+            // Rule check: 1. Is there an active screw there already?
+            if (screws.includes(targetHole.id)) {
+              // Swift Swap Convenience mechanic: swaps hands
+              pushToHistory();
+              audio.playUnscrew();
+
+              const handTemp = activeScrewId;
+              activeScrewId = targetHole.id;
+              screws = [...screws.filter(sh => sh !== targetHole.id), handTemp];
+              moves++;
+
+              // Recalculate all anchors
+              plates.forEach(p => {
+                if (p.isCleared) return;
+                p.anchors = p.holeIds.filter(hId => screws.includes(hId));
+              });
+
+              updateLiveStats();
+              createSparks(targetHole.x, targetHole.y, "#dfa32b", 10);
+              checkMovesLimit();
+              return;
+            }
+
+            // Rule check: 2. Is this hole OBSTRUCTED by an unaligned plate solid body?
+            let isObstructed = false;
+            plates.forEach(p => {
+              if (p.isCleared || isObstructed) return;
+
+              // Test if plate capsule covers coordinates of this target board hole
+              const collMetric = testPointSegmentDistance(targetHole.x, targetHole.y, p);
+              if (collMetric.dist < 15.5) {
+                // If it covers, is it aligned with one of this plate's holes?
+                const matchingIdx = p.holeIds.indexOf(targetHole.id);
+                if (matchingIdx === -1) {
+                  isObstructed = true; // Plate doesn't have this hole at all! Blocking.
+                } else {
+                  // Plate has this hole, but is it aligned? Let's check distance to actual rotating hole
+                  const localHIdx = p.localHoles.find(lh => lh.id === targetHole.id);
+                  const rotX = p.x + (localHIdx.x * Math.cos(p.angle) - localHIdx.y * Math.sin(p.angle));
+                  const rotY = p.y + (localHIdx.x * Math.sin(p.angle) + localHIdx.y * Math.cos(p.angle));
+                  
+                  const alignmentOffset = Math.sqrt((rotX - targetHole.x) * (rotX - targetHole.x) + (rotY - targetHole.y) * (rotY - targetHole.y));
+                  if (alignmentOffset > 15) { // Threshold for secure washer fit
+                    isObstructed = true; // Rotated/Moved away! Blocking.
+                  }
+                }
+              }
+            });
+
+            if (isObstructed) {
+              audio.playError();
+              triggerToast("Hole blocked by solid plank!");
+              return;
+            }
+
+            // SUCCESS! Secure golden screw into the socket
+            pushToHistory();
+            audio.playScrewIn();
+
+            const placedId = targetHole.id;
+            screws.push(placedId);
+            const handTemp = activeScrewId;
+            activeScrewId = null;
+
+            // Anchor update matching
+            plates.forEach(p => {
+              if (p.isCleared) return;
+              if (p.holeIds.includes(placedId)) {
+                p.anchors.push(placedId);
+                createSparks(targetHole.x, targetHole.y, p.isMetal ? "#ffffff" : "#c27c38", 14);
+              }
+            });
+
+            updateLiveStats();
+            guideBar.innerText = "Screw placed! Pick up another golden screw.";
+            checkMovesLimit();
+
+          } else {
+            // Tapped non-hole background
+            audio.playError();
+          }
+        }
+      }
+
+      function handlePointerMove(e) {
+        if (activeScrewId === null) return;
+        
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches ? e.touches[0] : e;
+        const px = touch.clientX;
+        const py = touch.clientY;
+
+        const x = ((px - rect.left) / rect.width) * canvas.width;
+        const y = ((py - rect.top) / rect.height) * canvas.height;
+
+        pointerPos = {
+          x: Math.max(10, Math.min(canvas.width - 10, x)),
+          y: Math.max(10, Math.min(canvas.height - 10, y))
+        };
+      }
+
+      function handlePointerUp() {
+        // Keeps holding lifted screws in hand until clicking target hole. No-op
+      }
+
+      // Checkout moves exhaust failure metrics
+      function checkMovesLimit() {
+        if (moves >= activeLevel.maxMoves) {
+          setTimeout(() => {
+            const activeRemaining = plates.filter(p => !p.isCleared).length;
+            if (activeRemaining > 0 && activeScrewId === null) {
+              triggerWinOverlay(false); // Lost due to moves limit
+            }
+          }, 1100);
+        }
+      }
+
+      // DEPLOY MODAL DIALOG ON THE SCREEN
+      function triggerWinOverlay(isVictory = true) {
+        clearInterval(timerInterval);
+        isPlaying = false;
+
+        // Apply active visual overlays
+        modalView.classList.remove("pointer-events-none", "opacity-0");
+        modalView.classList.add("opacity-100");
+        modalCard.style.transform = "scale(1.0)";
+
+        if (isVictory) {
+          audio.playVictory();
+          modalTrophy.innerText = "🏆";
+          modalTitle.innerText = "Level Cleared!";
+          modalTitle.className = "text-xl font-black text-emerald-500 uppercase tracking-widest leading-none";
+          modalDesc.innerText = "Excellent physical planning. All planks fell off cleanly.";
+
+          // Compute star ratings
+          let starsCount = 1;
+          if (moves <= Math.ceil(activeLevel.maxMoves * 0.55)) starsCount = 3;
+          else if (moves <= Math.ceil(activeLevel.maxMoves * 0.85)) starsCount = 2;
+
+          modalStars.innerHTML = "";
+          for (let i = 0; i < 3; i++) {
+            const span = document.createElement("span");
+            span.innerText = "★";
+            span.className = `text-4xl px-0.5 ${i < starsCount ? "text-amber-400" : "text-stone-700"}`;
+            modalStars.appendChild(span);
+          }
+
+          // Persistence saves
+          if (!unlockedLevels.includes(currentLevelId + 1) && currentLevelId < 50) {
+            unlockedLevels.push(currentLevelId + 1);
+            unlockedLevels.sort((a,b) => a - b);
+          }
+          
+          const pastBest = bestScores[currentLevelId];
+          if (pastBest === undefined || moves < pastBest) {
+            bestScores[currentLevelId] = moves;
+          }
+          
+          saveProgress();
+
+          modalStatMoves.innerText = `${moves} / ${activeLevel.maxMoves}`;
+          modalStatTime.innerText = timerLabel.innerText;
+
+          if (currentLevelId < 50) {
+            btnModalAction.innerText = "Next Level ➔";
+            btnModalAction.onclick = () => {
+              hideVictoryOverlay();
+              setupLevel(currentLevelId + 1);
+            };
+          } else {
+            btnModalAction.innerText = "Select Menu";
+            btnModalAction.onclick = () => {
+              hideVictoryOverlay();
+              btnBack.click();
+            };
+          }
+
+        } else {
+          // Failed!
+          audio.playError();
+          modalTrophy.innerText = "💥";
+          modalTitle.innerText = "Moves Exhausted!";
+          modalTitle.className = "text-xl font-black text-rose-500 uppercase tracking-widest leading-none";
+          modalDesc.innerText = "No moves remaining and planks are still pinned.";
+          
+          modalStars.innerHTML = `<span class="text-xs text-rose-500 uppercase font-mono py-1">Try again!</span>`;
+
+          modalStatMoves.innerText = `${moves} / ${activeLevel.maxMoves}`;
+          modalStatTime.innerText = timerLabel.innerText;
+
+          btnModalAction.innerText = "Retry Level ⟳";
+          btnModalAction.onclick = () => {
+            hideVictoryOverlay();
+            setupLevel(currentLevelId);
+          };
+        }
+      }
+
+      function hideVictoryOverlay() {
+        modalView.classList.add("pointer-events-none", "opacity-0");
+        modalView.classList.remove("opacity-100");
+        modalCard.style.transform = "scale(0.95)";
+      }
+
+      btnModalMenu.addEventListener("click", () => {
+        hideVictoryOverlay();
+        btnBack.click();
+      });
+
+      // Pointer listeners bindings
+      canvas.addEventListener("mousedown", handlePointerDown);
+      canvas.addEventListener("mousemove", handlePointerMove);
+      window.addEventListener("mouseup", handlePointerUp);
+
+      canvas.addEventListener("touchstart", handlePointerDown);
+      canvas.addEventListener("touchmove", handlePointerMove);
+      window.addEventListener("touchend", handlePointerUp);
+
+      // On launch trigger
+      drawLevelsMenu();
+      updatePhysicsLoop();
+    </script>
+  </body>
+</html>
